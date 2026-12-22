@@ -1,40 +1,39 @@
 /*
  * Bot-Hosting 免费套餐 · 续期提醒（Quantumult X [task_local] 脚本）
  *
- * QX [task_local] 行：
+ * QX [task_local] 行（保持不变）：
  *   0 9 * * * https://raw.githubusercontent.com/mayun666a-svg/qx-conf/main/bot-hosting/bh_renew_reminder.js, tag=BotHosting续期提醒, enabled=true
  *
- * 注意：QX 的持久化 API 是 $prefs（不是 Surge 的 $persistentStore）。
- * 到点后只有「距到期不足 24h」才会弹通知，通知点开会跳到账单页：
- *   https://bot-hosting.net/dash/billings → Continue with Discord → 续期免费套餐 → 人机验证 → 续期 4 天
+ * 逻辑：只读文件里的 DUE（真实到期时间，由管理员更新），不再用 $prefs 自动+4天。
+ *      距到期 ≤24h（以及已过期）时，每天 9:00 弹一次通知，点通知直达账单页。
+ *
+ * 当前真实到期：2026-12-23 05:54 北京时间（2026-12-22T21:54:30Z）
+ * 续期成功后：把下面 DUE 改成新的到期时间即可（我们这边也会同步）。
  */
 
-var KEY = "bh_renew_next_due";
-var DEFAULT_DUE = "2026-12-23T06:00:00+08:00";
-var FOUR_DAYS = 4 * 24 * 3600 * 1000;
-var LEAD = 24 * 3600 * 1000;
+var DUE = "2026-12-23T06:00:00+08:00";
+var LEAD = 24 * 3600 * 1000; // 到期前 24h 开始提醒
 
 function log() {
   try { console.log.apply(console, arguments); } catch (e) {}
 }
 
-var stored = $prefs.valueForKey(KEY);
-var dueStr = (stored && !isNaN(new Date(stored).getTime())) ? stored : DEFAULT_DUE;
-var dueTs = new Date(dueStr).getTime();
+var dueTs = new Date(DUE).getTime();
 var now = Date.now();
 
 if (now >= dueTs - LEAD) {
+  var hoursLeft = Math.ceil((dueTs - now) / 3600000);
+  var state = hoursLeft > 0 ? ("还剩约 " + hoursLeft + " 小时") : "已过期（快去续期）";
   try {
     $notify(
       "Bot-Hosting 该续期了",
-      "instabox2 · Free 套餐（每 4 天手动续期）",
-      "点开 → Continue with Discord → 续期免费套餐 → 人机验证 → 续期 4 天",
+      "instabox2 · Free 套餐 · " + state,
+      "点开 → Continue with Discord → 续期免费套餐 → 人机验证 → 续期 4 天\n到期：" + DUE.replace("T", " ").slice(0, 16),
       { "open-url": "https://bot-hosting.net/dash/billings" }
     );
   } catch (e) {}
-  $prefs.setValueForKey(new Date(dueTs + FOUR_DAYS).toISOString(), KEY);
-  log("bh_renew: notified, next due -> " + new Date(dueTs + FOUR_DAYS).toISOString());
+  log("bh_renew: NOTIFY, " + state + ", due " + DUE);
 } else {
-  log("bh_renew: not due, due at " + new Date(dueTs).toISOString());
+  log("bh_renew: not due, due at " + DUE);
 }
 $done();
