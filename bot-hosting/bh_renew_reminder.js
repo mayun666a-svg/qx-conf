@@ -7,12 +7,13 @@
  * 逻辑：只读文件里的 DUE（真实到期时间，由管理员更新），不再用 $prefs 自动+4天。
  *      距到期 ≤24h（以及已过期）时，每天 9:00 弹一次通知，点通知直达账单页。
  *
- * 当前真实到期：2026-12-23 05:54 北京时间（2026-12-22T21:54:30Z）
+ * 当前真实到期：2026-12-27 14:03 北京时间（2026-12-27T06:03:47Z）；可续期时间：2026-12-24 14:03
  * 续期成功后：把下面 DUE 改成新的到期时间即可（我们这边也会同步）。
  */
 
-var DUE = "2026-12-23T06:00:00+08:00";
-var LEAD = 24 * 3600 * 1000; // 到期前 24h 开始提醒
+var DUE = "2026-12-27T14:03:47+08:00";
+var OPEN_AT = "2026-12-24T14:03:47+08:00"; // 开放续期时间（到期前 3 天起可续）
+var LEAD = 24 * 3600 * 1000;
 
 function log() {
   try { console.log.apply(console, arguments); } catch (e) {}
@@ -21,7 +22,7 @@ function log() {
 var dueTs = new Date(DUE).getTime();
 var now = Date.now();
 
-if (now >= dueTs - LEAD) {
+if (now >= new Date(OPEN_AT).getTime() - 60 * 1000) {
   var hoursLeft = Math.ceil((dueTs - now) / 3600000);
   var state = hoursLeft > 0 ? ("还剩约 " + hoursLeft + " 小时") : "已过期（快去续期）";
   try {
