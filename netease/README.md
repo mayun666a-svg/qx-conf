@@ -7,19 +7,19 @@
 jsDelivr（推荐）：
 
 ```text
-https://cdn.jsdelivr.net/gh/mayun666a-svg/qx-conf@main/netease/wyy-qx.conf
+https://cdn.jsdelivr.net/gh/mayun666a-svg/qx-conf@main/netease/wyy-svip.conf
 ```
 
 raw 备用：
 
 ```text
-https://raw.githubusercontent.com/mayun666a-svg/qx-conf/main/netease/wyy-qx.conf
+https://raw.githubusercontent.com/mayun666a-svg/qx-conf/main/netease/wyy-svip.conf
 ```
 
 脚本直链（资源里已写好，无需单独填）：
 
 ```text
-https://cdn.jsdelivr.net/gh/mayun666a-svg/qx-conf@main/netease/wyy-qx.js?v=20261225
+https://cdn.jsdelivr.net/gh/mayun666a-svg/qx-conf@main/netease/wyy-svip.js?v=20261225
 ```
 
 ## 导入步骤
@@ -39,18 +39,18 @@ https://cdn.jsdelivr.net/gh/mayun666a-svg/qx-conf@main/netease/wyy-qx.js?v=20261
 | `[Rewrite]` 5 条 `... reject` | `url reject` |
 | 2 条 `mock-response-body data-type=text` | `url reject-200`（200 + 空响应体） |
 | 5 条 `... reject-dict` | `url reject-dict`（200 + `{}`） |
-| `[Script]` 8 条 `http-request` | `url script-request-header` → `wyy-qx.js` |
+| `[Script]` 8 条 `http-request` | `url script-request-header` → `wyy-svip.js` |
 | `[Mitm] hostname = interface*.music.163.com` | 资源首行 `hostname = ...`（含 6 个广告域名） |
 
 ## 脚本说明
 
-- `wyy-qx.js` 是 Loon 原脚本的 QX 等价版：QX `script-request-header` 的 `$request.headers` / `$done({headers})` 与 Loon `http-request` 完全同构。
+- `wyy-svip.js` 是 Loon 原脚本的 QX 等价版：QX `script-request-header` 的 `$request.headers` / `$done({headers})` 与 Loon `http-request` 完全同构。
 - 内置了原 Loon 脚本里那串共享 Cookie（`MUSIC_U=…` 等，1611 字节整串），并在写入前删掉原请求里的 Cookie 键（不区分大小写），避免出现两个 Cookie 头。
 - 原脚本的 8 个 tag（皮肤 / 歌曲、听书 / 等级 / 首页歌单 / 音质）已全部覆盖。
-- 若共享 Cookie 过期：把 `wyy-qx.js` 里的 `DEFAULT_COOKIE` 整串换成新的即可；或在 QX 偏好存储里设 `wyy_music_u`（只填 MUSIC_U 的值）临时覆盖。
+- 若共享 Cookie 过期：把 `wyy-svip.js` 里的 `DEFAULT_COOKIE` 整串换成新的即可；或在 QX 偏好存储里设 `wyy_music_u`（只填 MUSIC_U 的值）临时覆盖。
 
 ## 文件
 
-- `netease/wyy-qx.conf` —— QX 重写规则资源
-- `netease/wyy-qx.js` —— QX script-request-header 脚本
+- `netease/wyy-svip.conf` —— QX 重写规则资源（用这个）
+- `netease/wyy-svip.js` —— QX script-request-header 脚本（资源里已引用）
 - `netease/README.md` —— 本说明
