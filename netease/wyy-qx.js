@@ -1,40 +1,29 @@
-/* 网易云音乐 Quantumult X 请求头脚本
- * 默认不修改请求头，保留网易云 App 自己的登录态。
- * 如在 QX 偏好存储中设置 wyy_music_u，则仅替换 Cookie 中的 MUSIC_U。
- * 公共版本不内置任何账号会话值。
+/**
+ * 网易云音乐 SVIP —— Quantumult X 请求头脚本（script-request-header）
+ * 由 Loon 脚本 https://he2o.vercel.app/Resource/-Rewrite/anyehttp/wyy-s.js 转换
+ * 作用：对 interface*.music.163.com 的 eapi/weapi 请求注入原脚本自带的共享 Cookie
+ * 可选：在 QX 偏好存储里设 wyy_music_u（只填 MUSIC_U 的值）可覆盖内置 MUSIC_U
  */
 (function () {
-  var headers = $request.headers || {};
-  var musicU = "";
+  var DEFAULT_COOKIE = 'MUSIC_U=00EBC39D51E8CA2FE12A82041048DCC285656C2DAE0EAEBA21CCBE99C3E1495920FF129978F1D38AF6F6B9CF70D864537D637FC5043AE90BA0A5CF346625EDCE3A64B137D8EB91ADEB67B7CCA94DAEAED14557D2B1C675447C8F6AED591BDA2E79CB71C06466C15028EEADFF2074C67FF0BCCA429CF2BEFFF59483BC4DF69B9EBA6C7DC45F81E650B4AF37D5B23B979777EA69E556CFB512B8284319CD5A9ADBB078894164BD4C528F3D34584A3165BB77535ECA659CC6BB0C1A63B611ABE5136D0AB7AD58477DA5DF80B17DCB6E601B1E71FAE48F826901C955686A1BF7019ED39BCCFFF8C238EC8709522788F446E88CA4219FFF294C7BA25D2BE9B818DB7C5E289834F9A9EB8A237905A163FE06D4C20ED8C266E4034BD3BDAEF4E0C027748F30AD235B0E08B6A698B2A6478C312F4A6C2909C19188B47363E468D5555C4FE27CA27CAC2C0E50A4318D1C28E1D799767754FED05929A2CA8E498E81F10025373C510E3E38252046848B2C687E3A9D05; caid={"lastIyunId":"2754556bbb705f231eca3fd72596225d","iyunId":"1b7c26bf23845b6fadecb7151a9ef37c","iyunVersion":"20250325","lastIyunVersion":"20230330"}; buildver=6352; sDeviceId=00000000000000000000000000000000; channel=distribution; idfa=00000000-0000-0000-0000-000000000000; packageType=release; appver=9.4.0; deviceId=00000000000000000000000000000000; EVNSM=1.0.0; os=iPhone OS; osver=26.0; machineid=iPhone17.2; NMCID=jnvwlk.1721320815000.01.3; appkey=IuRPVVmc3WWul9fT; idfv=00000000-0000-0000-0000-000000000000; URS_APPID=B4300E3591BDEC0BDAD47C5B75AA09E2A1A402C0FEBDE5407986A72C8CE16DF5B6293116B121D6872A9FEA6913295501; NMDI=Q1NKTQcBDACpwlhh4qjU5lexqyeVAAAAbZiUDNNCRngAWM2rEgug/WjKgNVQj/xthQgCnQDkMe+BlTWRTXWFgjgWN+glqEGrkcrlNfCDMz93tohH8Qylg8SfY75c1x16qZaiYvB++3K7vPs++grPNlMDe+zFTWy0oZVDQcLVOEfzFL1lMn8eVOE3QjGclQdPuWKM2gHbkYVNxP5QrC9f75m/8Rnyw+c9MJPQ1ds=';
 
+  var cookie = DEFAULT_COOKIE;
   try {
-    musicU = $prefs.valueForKey("wyy_music_u") || "";
-  } catch (e) {
-    musicU = "";
-  }
-
-  if (musicU) {
-    var cookieKey = "Cookie";
-    var key;
-    for (key in headers) {
-      if (key.toLowerCase() === "cookie") {
-        cookieKey = key;
-        break;
+    if (typeof $prefs !== 'undefined') {
+      var mu = $prefs.valueForKey('wyy_music_u');
+      if (mu && String(mu).trim()) {
+        cookie = DEFAULT_COOKIE.replace(/MUSIC_U=[^;]*/, 'MUSIC_U=' + String(mu).trim());
       }
     }
+  } catch (e) {}
 
-    var cookie = headers[cookieKey] || "";
-    var parts = cookie ? cookie.split(";") : [];
-    var kept = [];
-    var i;
-    for (i = 0; i < parts.length; i++) {
-      if (!/^\s*MUSIC_U\s*=/i.test(parts[i])) {
-        if (parts[i].trim()) kept.push(parts[i].trim());
-      }
-    }
-    kept.unshift("MUSIC_U=" + musicU.trim());
-    headers[cookieKey] = kept.join("; ");
+  var headers = $request.headers || {};
+  var cookieKey = null;
+  for (var k in headers) {
+    if (k.toLowerCase() === 'cookie') { cookieKey = k; break; }
   }
+  if (cookieKey) delete headers[cookieKey];
+  headers['Cookie'] = cookie;
 
   $done({ headers: headers });
 })();
