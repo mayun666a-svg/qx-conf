@@ -2,18 +2,16 @@
 
 由 Loon 脚本 `https://he2o.vercel.app/Resource/-Rewrite/anyehttp/wyy-s.js` 转换（2026-12-25）。
 
-## 远程资源（二选一）
-
-jsDelivr（推荐）：
-
-```text
-https://cdn.jsdelivr.net/gh/mayun666a-svg/qx-conf@main/netease/wyy-svip.conf
-```
-
-raw 备用：
+## 远程资源（用 raw）
 
 ```text
 https://raw.githubusercontent.com/mayun666a-svg/qx-conf/main/netease/wyy-svip.conf
+```
+
+jsDelivr 备用（注意 @main 分支解析有缓存，改文件后可能还返旧内容）：
+
+```text
+https://cdn.jsdelivr.net/gh/mayun666a-svg/qx-conf@main/netease/wyy-svip.conf
 ```
 
 脚本直链（资源里已写好，无需单独填）：
